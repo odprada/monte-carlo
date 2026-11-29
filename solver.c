@@ -3,6 +3,7 @@
 #include<pthread.h>
 #include<semaphore.h>
 #include<math.h>
+#include<time.h>
 #define NUM_THREADS 16
 
 sem_t sem;
@@ -19,6 +20,8 @@ int main(int argc, char *argv[]){
     int rc;
     long N = 1000000000;
     if (argc > 1){N = atol(argv[1]);}
+    struct timespec begin, end;
+    double elapsed;
 
     long rem = N % NUM_THREADS;
     double sum = 0.0;
@@ -26,6 +29,7 @@ int main(int argc, char *argv[]){
     pthread_t pthr[NUM_THREADS];
     work_t work[NUM_THREADS];
 
+    clock_gettime(CLOCK_REALTIME, &begin);
     for (int i = 0; i < NUM_THREADS; i++){
         work[i].id = i;
         work[i].n = N / NUM_THREADS + (i < rem ? 1 : 0);
@@ -39,10 +43,13 @@ int main(int argc, char *argv[]){
         rc = pthread_join(pthr[i], NULL);
         if (rc) printf("ERROR; return code from pthread_join() is %d \n", rc);
     }
+    clock_gettime(CLOCK_REALTIME, &end);
 
     double result = 2.0 / N * sum;
+    elapsed = end.tv_sec - begin.tv_sec;
+    elapsed += (end.tv_nsec - begin.tv_nsec) / 1000000000.0;
 
-    printf("N,p,result\n%ld,%d,%f\n", N, NUM_THREADS, result);
+    printf("N,p,result,time\n%ld,%d,%f,%f\n", N, NUM_THREADS, result,elapsed);
 
     sem_destroy(&sem);
     return 0;
