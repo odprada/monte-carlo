@@ -37,12 +37,12 @@ int main(int argc, char *argv[]){
 
     for(int i = 0; i < NUM_THREADS; i++){
         rc = pthread_join(pthr[i], NULL);
-        printf("done\n");
         if (rc) printf("ERROR; return code from pthread_join() is %d \n", rc);
     }
 
     double result = 2.0 / N * sum;
-    printf("%f", result);
+
+    printf("N,p,result\n%ld,%d,%f\n", N, NUM_THREADS, result);
 
     sem_destroy(&sem);
     return 0;
@@ -70,7 +70,6 @@ void *start_func(void *param) {
 
     // critical section
     sem_wait(&sem);
-    printf("This is thread %d\n", thread_id);
     *sum += local_sum;
     sem_post(&sem);
 
