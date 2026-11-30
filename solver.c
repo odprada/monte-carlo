@@ -4,7 +4,7 @@
 #include<semaphore.h>
 #include<math.h>
 #include<time.h>
-#define NUM_THREADS 16
+#define MAX_THREADS 16
 
 sem_t sem;
 void* start_func(void* param);
@@ -19,27 +19,29 @@ int main(int argc, char *argv[]){
     sem_init (&sem, 0, 1);
     int rc;
     long N = 1000000000;
+    int p = MAX_THREADS;
     if (argc > 1){N = atol(argv[1]);}
+    if (argc > 2){p = atoi(argv[2]);}
     struct timespec begin, end;
     double elapsed;
 
-    long rem = N % NUM_THREADS;
+    long rem = N % p;
     double sum = 0.0;
 
-    pthread_t pthr[NUM_THREADS];
-    work_t work[NUM_THREADS];
+    pthread_t pthr[p];
+    work_t work[p];
 
     clock_gettime(CLOCK_REALTIME, &begin);
-    for (int i = 0; i < NUM_THREADS; i++){
+    for (int i = 0; i < p; i++){
         work[i].id = i;
-        work[i].n = N / NUM_THREADS + (i < rem ? 1 : 0);
+        work[i].n = N / p + (i < rem ? 1 : 0);
         work[i].sum = &sum;
 
         rc = pthread_create(&pthr[i], NULL, start_func, &work[i]);
         if (rc) printf("ERROR; return code from pthread_create() is %d \n", rc);
     }
 
-    for(int i = 0; i < NUM_THREADS; i++){
+    for(int i = 0; i < p; i++){
         rc = pthread_join(pthr[i], NULL);
         if (rc) printf("ERROR; return code from pthread_join() is %d \n", rc);
     }
@@ -49,7 +51,7 @@ int main(int argc, char *argv[]){
     elapsed = end.tv_sec - begin.tv_sec;
     elapsed += (end.tv_nsec - begin.tv_nsec) / 1000000000.0;
 
-    printf("N,p,result,time\n%ld,%d,%f,%.10f\n", N, NUM_THREADS, result,elapsed);
+    printf("N,p,result,time\n%ld,%d,%f,%.10f\n", N, p, result,elapsed);
 
     sem_destroy(&sem);
     return 0;
