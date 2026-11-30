@@ -1,13 +1,11 @@
 #include<stdio.h>
 #include<stdlib.h>
 #include<pthread.h>
-#include<semaphore.h>
 #include<math.h>
 #include<time.h>
 #define MAX_THREADS 16
 #define EXACT_ANS 1.2337005501
 
-sem_t sem;
 void* start_func(void* param);
 
 typedef struct {
@@ -17,7 +15,6 @@ typedef struct {
 } work_t;
 
 int main(int argc, char *argv[]){
-    sem_init (&sem, 0, 1);
     int rc;
     long N = 1000000000;
     int p = MAX_THREADS;
@@ -26,9 +23,11 @@ int main(int argc, char *argv[]){
     if (argc > 2){p = atoi(argv[2]);}
     struct timespec begin, end;
     double elapsed;
+    void *arg;
 
     long rem = N % p;
     double sum = 0.0;
+    double tep_sum = 0.0;
 
     pthread_t pthr[p];
     work_t work[p];
@@ -44,11 +43,13 @@ int main(int argc, char *argv[]){
     }
 
     for(int i = 0; i < p; i++){
-        rc = pthread_join(pthr[i], NULL);
+        rc = pthread_join(pthr[i], &arg);
         if (rc) printf("ERROR; return code from pthread_join() is %d \n", rc);
+        temp_sum = *(double *) arg;
+        sum += temp_sum;
+        free(*arg);
     }
     clock_gettime(CLOCK_REALTIME, &end);
-    sem_destroy(&sem);
 
     double result = 2.0 / N * sum;
     elapsed = end.tv_sec - begin.tv_sec;
@@ -79,10 +80,6 @@ void *start_func(void *param) {
         local_sum += x * y;
     }
 
-    // critical section
-    sem_wait(&sem);
-    *sum += local_sum;
-    sem_post(&sem);
 
-    pthread_exit(NULL);
+    pthread_exit( &local_sum );
 }
