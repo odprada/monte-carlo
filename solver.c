@@ -5,6 +5,7 @@
 #include<math.h>
 #include<time.h>
 #define MAX_THREADS 16
+#define EXACT_ANS 1.233701
 
 sem_t sem;
 void* start_func(void* param);
@@ -20,6 +21,7 @@ int main(int argc, char *argv[]){
     int rc;
     long N = 1000000000;
     int p = MAX_THREADS;
+    double exact = EXACT_ANS;
     if (argc > 1){N = atol(argv[1]);}
     if (argc > 2){p = atoi(argv[2]);}
     struct timespec begin, end;
@@ -52,7 +54,7 @@ int main(int argc, char *argv[]){
     elapsed = end.tv_sec - begin.tv_sec;
     elapsed += (end.tv_nsec - begin.tv_nsec) / 1000000000.0;
 
-    printf("%ld,%d,%.10f,%f\n", N, p, result, elapsed);
+    printf("%ld,%d,%.10f,%.10f,%f\n", N, p, result, abs(result - exact), elapsed);
 
     return 0;
 }

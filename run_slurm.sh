@@ -10,7 +10,7 @@
 #SBATCH --output=out.txt
 #SBATCH --error=error.txt
 
-echo "N,p,result,time" > results.txt
+echo "N,p,result,error,time" > results.txt
 
 for p in $(seq 1 8); do
     ./a.out 1000000000 $p >> results.txt
