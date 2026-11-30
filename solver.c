@@ -46,14 +46,14 @@ int main(int argc, char *argv[]){
         if (rc) printf("ERROR; return code from pthread_join() is %d \n", rc);
     }
     clock_gettime(CLOCK_REALTIME, &end);
+    sem_destroy(&sem);
 
     double result = 2.0 / N * sum;
     elapsed = end.tv_sec - begin.tv_sec;
     elapsed += (end.tv_nsec - begin.tv_nsec) / 1000000000.0;
 
-    printf("%ld,%d,%f,%.10f\n", N, p, result,elapsed);
+    printf("%ld,%d,%.10f,%f\n", N, p, result, elapsed);
 
-    sem_destroy(&sem);
     return 0;
 }
 
