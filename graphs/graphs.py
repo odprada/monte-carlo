@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 
 GRAPH_DIR = Path(__file__).resolve().parent
-RESULTS = GRAPH_DIR.parent / "results.csv"   # columns: N,p,result,time
+RESULTS = GRAPH_DIR.parent / "results_return.csv"   # columns: N,p,result,time
 df = pd.read_csv(RESULTS)
 
 df = (df.groupby(['N', 'p'], as_index=False)
