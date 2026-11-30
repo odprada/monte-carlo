@@ -71,7 +71,7 @@ void *start_func(void *param) {
     for(long j = 0; j < local_n; j++){
         u = (double)rand_r(&x_k) / RAND_MAX;
         x = acos(1.0 - 2.0 * u);
-        y = sin(x) * (double)rand_r(&y_k) / RAND_MAX;
+        y = 2 * sqrt(u * (1 - u)) * (double)rand_r(&y_k) / RAND_MAX;
         local_sum += x * y;
     }
 
