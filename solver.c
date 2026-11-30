@@ -11,7 +11,6 @@ void* start_func(void* param);
 typedef struct {
     int id;
     long n;
-    double* sum;
 } work_t;
 
 int main(int argc, char *argv[]){
@@ -27,7 +26,7 @@ int main(int argc, char *argv[]){
 
     long rem = N % p;
     double sum = 0.0;
-    double tep_sum = 0.0;
+    double temp_sum = 0.0;
 
     pthread_t pthr[p];
     work_t work[p];
@@ -36,7 +35,6 @@ int main(int argc, char *argv[]){
     for (int i = 0; i < p; i++){
         work[i].id = i;
         work[i].n = N / p + (i < rem ? 1 : 0);
-        work[i].sum = &sum;
 
         rc = pthread_create(&pthr[i], NULL, start_func, &work[i]);
         if (rc) printf("ERROR; return code from pthread_create() is %d \n", rc);
@@ -47,7 +45,7 @@ int main(int argc, char *argv[]){
         if (rc) printf("ERROR; return code from pthread_join() is %d \n", rc);
         temp_sum = *(double *) arg;
         sum += temp_sum;
-        free(*arg);
+        free(arg);
     }
     clock_gettime(CLOCK_REALTIME, &end);
 
@@ -64,7 +62,7 @@ void *start_func(void *param) {
     work_t local_work = *(work_t *)param;
     int thread_id = local_work.id;
     long local_n = local_work.n;
-    double* sum = local_work.sum;
+    double *l_sum = malloc(sizeof(double));
 
     unsigned int x_k = 1234 + thread_id;
     unsigned int y_k = 5678 + thread_id;
@@ -79,7 +77,8 @@ void *start_func(void *param) {
         y = 2 * sqrt(u * (1 - u)) * (double)rand_r(&y_k) / RAND_MAX;
         local_sum += x * y;
     }
+    
+    *l_sum = local_sum;
 
-
-    pthread_exit( &local_sum );
+    pthread_exit( l_sum );
 }
