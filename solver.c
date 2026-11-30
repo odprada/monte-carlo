@@ -5,7 +5,7 @@
 #include<math.h>
 #include<time.h>
 #define MAX_THREADS 16
-#define EXACT_ANS 1.233701
+#define EXACT_ANS 1.2337005501
 
 sem_t sem;
 void* start_func(void* param);
