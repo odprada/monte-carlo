@@ -54,7 +54,7 @@ int main(int argc, char *argv[]){
     elapsed = end.tv_sec - begin.tv_sec;
     elapsed += (end.tv_nsec - begin.tv_nsec) / 1000000000.0;
 
-    printf("%ld,%d,%.10f,%.10f,%.3e\n", N, p, result, fabs(result - exact), elapsed);
+    printf("%ld,%d,%.10f,%.3e,%f\n", N, p, result, fabs(result - exact), elapsed);
 
     return 0;
 }
