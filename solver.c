@@ -51,7 +51,7 @@ int main(int argc, char *argv[]){
     elapsed = end.tv_sec - begin.tv_sec;
     elapsed += (end.tv_nsec - begin.tv_nsec) / 1000000000.0;
 
-    printf("N,p,result,time\n%ld,%d,%f,%.10f\n", N, p, result,elapsed);
+    printf("%ld,%d,%f,%.10f\n", N, p, result,elapsed);
 
     sem_destroy(&sem);
     return 0;

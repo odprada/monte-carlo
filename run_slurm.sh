@@ -2,10 +2,11 @@
 #
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SCATCH -- exclusive
-#SBATCH --time=02:00:00
+#SBATCH --cpus-per-task=4
+#SBATCH --exclusive
+#SBATCH --time=00:10:00
 #SBATCH --job-name=monte-carlo
-#SBATCH --comment="Run mpi from config"
+#SBATCH --comment="run pthreads"
 #SBATCH --output=out.txt
 #SBATCH --error=error.txt
 
